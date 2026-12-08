@@ -30,6 +30,12 @@
 # the whole command with WT_AGENT_CMD.
 set -euo pipefail
 
+# Rex 1.0 sets only REX_BLOCK in a pane, so look the session up from it.
+if [ -z "${REX_SESSION:-}" ] && [ -n "${REX_BLOCK:-}" ]; then
+  REX_SESSION=$(rex whoami --json 2>/dev/null | jq -r '.session_id // empty') || REX_SESSION=
+  export REX_SESSION
+fi
+
 BRANCH_PREFIX=${WT_BRANCH_PREFIX-ishan/}
 AGENT_CMD=${WT_AGENT_CMD:-}
 INIT_HOOK=${WT_INIT_HOOK:-$HOME/.config/wt/init}
